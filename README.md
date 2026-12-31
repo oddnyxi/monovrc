@@ -1,49 +1,51 @@
+<div align="center">
+
 # MonoVRC
 
-A self-hosted server for an archived VRChat **2022.2.1** client (build 1201). It includes the web API, the
-Photon game server, the website, the client mod, and a Unity package for uploading avatars and worlds.
+**A self-hosted server for the archived VRChat 2022.2.1 client (build 1201)**
+
+Web API, Photon game server, website, client mods and Unity uploader in one repository.
+
+[Features](#features) · [Screenshots](#screenshots) · [Quick start](#quick-start) · [Client mods](#client-mods) · [Docs](#documentation)
+
+<img src="docs/screenshots/home.png" alt="Website home page with the friends list" width="90%">
+
+</div>
 
 > Not affiliated with VRChat Inc. or Exit Games. See [NOTICE.md](NOTICE.md).
 
 ## Features
 
-- **One program.** `nebulad` serves the API, the website, WebSockets and Photon, and keeps its data in SQLite.
-- **Photon over UDP and WebSockets**, with rooms, cached events, rejoining and checks on what players send.
-- **Plugins** for the game server, switched on in `config.json`.
-- **Verified clients.** A plugin checks each player and bot against the API with single-use passes.
-- **Accounts, friends, groups, invites, worlds and avatars**, with uploads from Unity or the website.
-- **Moderation** with staff roles, bans, warnings and kicks, checked by the server.
-- **An installer** for Ubuntu and Debian, with HTTPS, nightly backups and updates that roll back.
+| | |
+|---|---|
+| **One program** | `nebulad` serves the API, website, WebSockets and Photon, and stores data in SQLite |
+| **Photon** | UDP and WebSockets, rooms, cached events, rejoining and checks on what players send |
+| **Social** | Accounts, friends, groups and invites |
+| **Content** | World and avatar uploads from Unity or the website |
+| **Moderation** | Staff roles, bans, warnings and kicks, checked by the server |
+| **Security** | A plugin verifies players and bots with single-use passes |
+| **Installer** | Ubuntu and Debian, with HTTPS, nightly backups and updates that roll back |
 
-## Repository layout
+## Screenshots
 
-```
-MonoVRC/
-├── Web/           the website (React, TypeScript)
-├── API/           the web API, accounts and uploads (C++23)
-│   ├── src/       api, store, app
-│   ├── tests/     unit tests, and a real client against the running server
-│   ├── deploy/    service files, the nebula-vrc command, installer helpers
-│   └── docs/      deployment, configuration, architecture, development
-├── Photon/        the Photon game server (C++23)
-│   ├── src/       photon, and base: settings, logging, cryptography
-│   ├── plugins/   one folder for each plugin
-│   ├── docs/      plugins, and how clients are verified
-│   └── tests/
-├── Client/
-│   ├── Mono/      MonoVRC, the full game mod: menu, bots and version switcher (C#)
-│   ├── Connect/   MonoConnect, which only connects and verifies: no menu, no bots
-│   ├── Nebula/    the client the website hands out: mod, bots, launcher, redirect
-│   └── Unity/     Unity package for uploading avatars and worlds
-├── CMakeLists.txt
-└── install.sh     installs or updates on Ubuntu or Debian
-```
+| Sign in | Profile |
+|:---:|:---:|
+| <img src="docs/screenshots/sign-in.png" alt="Sign-in page"> | <img src="docs/screenshots/profile.png" alt="Player profile"> |
+| **Groups** | **Upload** |
+| <img src="docs/screenshots/groups.png" alt="Groups list"> | <img src="docs/screenshots/upload.png" alt="Upload page"> |
 
-## Getting started
+<details>
+<summary>Account settings</summary>
+<img src="docs/screenshots/settings.png" alt="Account settings">
+</details>
+
+*Screenshots use demo accounts.*
+
+## Quick start
 
 ### Build
 
-Needs GCC 13 or Clang 17, CMake 3.25 and Ninja. On Ubuntu 24.04:
+You need GCC 13 or Clang 17, CMake 3.25 and Ninja. On Ubuntu 24.04:
 
 ```bash
 sudo apt install g++ cmake ninja-build libssl-dev libsqlite3-dev libboost-dev nlohmann-json3-dev doctest-dev
@@ -52,61 +54,68 @@ cmake --build build
 (cd Web && npm ci && npm run build)
 ```
 
-### Run it on your own computer
+### Run locally
 
 ```bash
 cp config.example.json config.json
 build/API/nebulad import-builtin "/path/to/VRChat-2022.2.1"
-build/API/nebulad add-user Penny
-build/API/nebulad role Penny admin
+build/API/nebulad add-user Alice
+build/API/nebulad role Alice admin
 build/API/nebulad
 ```
 
-The website is at <http://127.0.0.1:8088> and Photon at UDP 5055.
+The website is at <http://127.0.0.1:8088> and Photon listens on UDP 5055.
 
-### Install it on a server
+### Install on a server
 
-The installer takes the program from `API/bin/nebulad`; [DEVELOPMENT.md](API/docs/DEVELOPMENT.md) says how to
-build that one.
+The installer takes the program from `API/bin/nebulad`. See [Development](API/docs/DEVELOPMENT.md) for how to build it.
 
 ```bash
-sudo bash install.sh --domain example.com --dry-run   # look first, changes nothing
+sudo bash install.sh --domain example.com --dry-run   # preview, changes nothing
 sudo bash install.sh --domain example.com
 ```
 
-### Choose a client mod
+## Client mods
 
-Both are for VRChat 2022.2.1 with MelonLoader 0.5.4, and both verify with the server. Install one of them.
+Both need VRChat 2022.2.1 with MelonLoader 0.5.4. Install one.
 
 | | `MonoVRC.dll` | `MonoConnect.dll` |
-|---|---|---|
-| Connects the game to your server | yes | yes |
-| Verifies the client | yes | yes |
-| Menu, chat, staff tools, bots | yes | no |
+|---|:---:|:---:|
+| Connects to your server | ✅ | ✅ |
+| Verifies the client | ✅ | ✅ |
+| Menu, chat, staff tools, bots | ✅ | ❌ |
 
 ```powershell
 dotnet build Client/Mono/MonoVRC.csproj -c Release -p:GameDir="C:\folder\with\VRChat.exe"
 dotnet build Client/Connect/MonoConnect.csproj -c Release -p:GameDir="C:\folder\with\VRChat.exe"
 ```
 
-Finished builds are in the `prebuilt` folder of each mod. Copy the DLL into the game's `Mods` folder and name your server in `UserData/LegacyEndpoint.txt`:
+Copy the DLL into the game's `Mods` folder and name your server in `UserData/LegacyEndpoint.txt`:
 
 ```
 api=https://vrc.example.com
 photon=pun.example.com:5055
 ```
 
-### Verify clients
+## Client verification
 
 ```json
 "plugins": { "auth": { "required": false } }
 ```
 
-This verifies everybody and logs who isn't. Once all players have a current mod, set `required` to `true` to
-let in verified clients only. Players and bots need no setup. [AUTH.md](Photon/docs/AUTH.md) explains how it
-works and every setting.
+This verifies everyone and logs who fails. Once all players have a current mod, set `required` to `true` to admit verified clients only. See [AUTH.md](Photon/docs/AUTH.md).
 
-### Test
+## Project layout
+
+```
+MonoVRC/
+├── API/       web API, accounts and uploads (C++23)
+├── Photon/    Photon game server and plugins (C++23)
+├── Web/       website (React, TypeScript)
+└── Client/    game mods, bots, launcher and Unity package
+```
+
+## Tests
 
 ```bash
 build/Photon/tests/photon_tests
@@ -120,16 +129,11 @@ node --test API/tests/conformance/*.test.js
 |---|---|
 | [Deployment](API/docs/DEPLOY.md) | A server on the internet, step by step |
 | [Configuration](API/docs/CONFIGURATION.md) | Every setting |
-| [Plugins](Photon/docs/PLUGINS.md) | Using and writing plugins for the game server |
+| [Plugins](Photon/docs/PLUGINS.md) | Using and writing game server plugins |
 | [Client verification](Photon/docs/AUTH.md) | How players and bots prove who they are |
 | [Architecture](API/docs/ARCHITECTURE.md) | How the server works inside |
-| [Development](API/docs/DEVELOPMENT.md) | Building and testing all the parts |
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems as described in [SECURITY.md](SECURITY.md).
+| [Development](API/docs/DEVELOPMENT.md) | Building and testing |
 
 ## License
 
-[GNU General Public License v3.0](LICENSE). Third-party work is listed in [NOTICE.md](NOTICE.md).
-#
+[GNU GPL v3.0](LICENSE). Third-party work is listed in [NOTICE.md](NOTICE.md).
