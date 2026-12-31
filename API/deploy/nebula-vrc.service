@@ -1,0 +1,34 @@
+[Unit]
+Description=Nebulaware VRC server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=nebula-vrc
+Environment=NEBULA_CONFIG=/etc/nebula-vrc/config.json
+WorkingDirectory=/opt/nebula-vrc/current
+ExecStart=/opt/nebula-vrc/current/bin/nebulad serve
+Restart=always
+RestartSec=2
+LimitNOFILE=65536
+MemoryMax=1G
+# The service needs only the network and its data folder.
+ReadWritePaths=/var/lib/nebula-vrc
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+NoNewPrivileges=true
+CapabilityBoundingSet=
+SystemCallFilter=@system-service
+SystemCallArchitectures=native
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

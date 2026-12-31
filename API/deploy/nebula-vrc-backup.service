@@ -1,0 +1,6 @@
+[Unit]
+Description=Nebulaware VRC backup
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/nebula-vrc backup

@@ -1,0 +1,196 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: GPL-3.0-only
+# Administration commands for the Nebulaware VRC server.
+set -euo pipefail
+
+readonly APP=nebula-vrc
+readonly OPT=/opt/nebula-vrc
+readonly ETC=/etc/nebula-vrc
+readonly VAR=/var/lib/nebula-vrc
+readonly DATA=/var/lib/nebula-vrc/server
+readonly BACKUPS=/var/lib/nebula-vrc-backups
+readonly BACKUPS_KEPT=14
+
+usage() {
+  cat <<TEXT
+$APP <command>
+
+  status | logs | start | stop | restart
+  check                       test the site, DNS and Photon
+
+  add-user <name>             make an account; prints its password
+  reset-password <name>       new password; signs them out everywhere
+  role <name> <role>          admin, moderator or user
+  list                        accounts, worlds, avatars
+  online                      who is connected
+  plugins                     the game server's plugins, and which are on
+  bot-key                     lets your own bots past the sign-up limit
+
+  import <game folder>        add the worlds and avatars that come with the game
+  add-world  <file> --name <text>
+  add-avatar <file> --name <text>
+
+  backup                      save accounts, friends and groups (also runs every night)
+  restore <file>
+  update <nebulaware.zip>     install a new version; goes back by itself if it won't start
+  uninstall
+TEXT
+}
+
+die() { echo "$*" >&2; exit 1; }
+
+# The running server carries these out itself, so nobody is disconnected.
+server() {
+  runuser -u $APP -- env NEBULA_CONFIG=$ETC/config.json NEBULA_PASSWORD="${NEBULA_PASSWORD:-}" \
+    $OPT/current/bin/nebulad "$@"
+}
+
+# Copies a file or folder to where the service can read it, runs a command on the copy, and removes it.
+with_copy() {
+  local from=$1 copy code=0
+  shift
+  copy=$(mktemp -d -p $VAR import.XXXXXX)
+  cp -r "$from" "$copy/"
+  chown -R $APP:$APP "$copy"
+  "$@" "$copy/$(basename "$from")" || code=$?
+  rm -rf "$copy"
+  return $code
+}
+
+import_game() {
+  local from
+  from=$(readlink -f "${1:?usage: $APP import <game folder or StreamingAssets folder>}")
+  if [ -d "$from/VRChat_Data/StreamingAssets" ]; then from=$from/VRChat_Data/StreamingAssets; fi
+  [ -d "$from/Worlds" ] || [ -d "$from/Avatars" ] || die "There is no Worlds or Avatars folder in $from"
+  with_copy "$from" server import-builtin
+}
+
+add_content() {
+  local command=$1 file
+  file=$(readlink -f "${2:?usage: $APP $1 <file> --name <text>}")
+  shift 2
+  [ -f "$file" ] || die "$file isn't there"
+  local options=("$@")
+  add() { server "$command" "$1" "${options[@]}"; }
+  with_copy "$file" add
+}
+
+backup() {
+  local name copy
+  name=$(date +%Y%m%d-%H%M%S).db
+  while [ -e "$BACKUPS/$name.gz" ]; do
+    sleep 1
+    name=$(date +%Y%m%d-%H%M%S).db
+  done
+  copy=$VAR/$name
+  install -d -m 700 $BACKUPS
+  server backup "$copy" >/dev/null
+  (umask 077; gzip -c "$copy" >"$BACKUPS/$name.gz")
+  rm -f "$copy"
+  find $BACKUPS -name '*.db.gz' | sort -r | tail -n +$((BACKUPS_KEPT + 1)) | xargs -r rm -f
+  echo "Saved $BACKUPS/$name.gz: accounts, friends, groups. Uploaded worlds and avatars are not in it."
+}
+
+restore() {
+  local file=${1:-} fresh
+  if [ ! -f "$file" ]; then
+    echo "usage: $APP restore <file>"
+    find $BACKUPS -name '*.db.gz' | sort -r
+    exit 1
+  fi
+  fresh=$(mktemp -p $VAR)
+  gzip -dc "$file" >"$fresh" && [ "$(head -c 15 "$fresh")" = "SQLite format 3" ] ||
+    { rm -f "$fresh"; die "$file isn't a backup made by this version"; }
+  backup
+  systemctl stop $APP
+  rm -f /var/lib/nebula-vrc/server/nebulaware.db-wal /var/lib/nebula-vrc/server/nebulaware.db-shm
+  install -m 600 -o $APP -g $APP "$fresh" $DATA/nebulaware.db
+  rm -f "$fresh"
+  systemctl start $APP
+  echo "Restored $file"
+}
+
+update() {
+  local zip folder installer code=0
+  zip=$(readlink -f "${1:?usage: $APP update <nebulaware.zip>}")
+  folder=$(mktemp -d)
+  python3 -m zipfile -e "$zip" "$folder"
+  installer=$(find "$folder" -maxdepth 2 -name install.sh -print -quit)
+  [ -n "$installer" ] || die "There is no install.sh in that zip"
+  bash "$installer" --yes || code=$?
+  rm -rf "$folder"
+  return $code
+}
+
+check() {
+  local failed=0 answer address
+  good() { echo "  ok    $*"; }
+  bad() { echo "  FAIL  $*"; failed=1; }
+
+  if systemctl is-active --quiet $APP; then good "the server is running"; else bad "the server is down; see: $APP logs"; fi
+  if answer=$(curl -fsS -m 8 "https://$P_WEB/api/1/health" 2>&1) && [[ $answer == *'"ok":true'* ]]; then
+    good "https://$P_WEB answers"
+  else
+    bad "https://$P_WEB doesn't answer (${answer:0:110}). Check the DNS record, and that SSL/TLS is on Full."
+  fi
+  address=$(getent ahostsv4 "$P_PUN" | awk 'NR == 1 { print $1 }' || true)
+  if [ -z "$address" ]; then
+    bad "$P_PUN has no DNS record yet"
+  elif [ "$address" != "$P_IP" ]; then
+    bad "$P_PUN points to $address instead of $P_IP. Set its cloud to grey (DNS only)."
+  elif python3 $OPT/current/deploy/ping.py "$P_PUN" "$P_PPORT"; then
+    good "Photon answers on UDP $P_PPORT, tested from this server"
+  else
+    bad "Photon doesn't answer on UDP $P_PPORT. Check the firewall."
+  fi
+  return $failed
+}
+
+uninstall() {
+  local answer
+  read -rp "Remove the server? Accounts and uploads stay in $VAR. Type yes: " answer
+  [ "$answer" = yes ] || exit 0
+  systemctl disable --now $APP $APP-backup.timer 2>/dev/null || true
+  rm -f /etc/systemd/system/nebula-vrc.service /etc/systemd/system/nebula-vrc-backup.service \
+    /etc/systemd/system/nebula-vrc-backup.timer /etc/sysctl.d/60-nebula-vrc.conf
+  systemctl daemon-reload
+  rm -f /etc/nginx/sites-enabled/nebula-vrc.conf /etc/nginx/sites-available/nebula-vrc.conf \
+    /etc/nginx/conf.d/nebula-vrc.conf
+  if [ -f /etc/caddy/nebula-vrc.caddy ]; then
+    sed -i '\#^import /etc/caddy/nebula-vrc.caddy$#d' /etc/caddy/Caddyfile
+    rm -f /etc/caddy/nebula-vrc.caddy
+    systemctl reload caddy || true
+  fi
+  if command -v nginx >/dev/null && nginx -t 2>/dev/null; then systemctl reload nginx || true; fi
+  if command -v ufw >/dev/null; then ufw delete allow "$P_PPORT/udp" >/dev/null 2>&1 || true; fi
+  rm -rf /opt/nebula-vrc /etc/nebula-vrc /var/www/nebula-vrc-acme
+  rm -f /usr/local/bin/nebula-vrc
+  echo "Removed. Data is still in $VAR, backups in $BACKUPS."
+}
+
+command=${1:-help}
+shift || true
+case $command in help | -h | --help) usage; exit 0 ;; esac
+[ "$(id -u)" = 0 ] || die "Run it with sudo: sudo $APP $command $*"
+# shellcheck source=/dev/null
+. $ETC/install.env
+
+case $command in
+  status)
+    systemctl --no-pager --lines=0 status $APP || true
+    echo "version: $(server version)"
+    du -sh $DATA | awk '{ print "data: " $1 }'
+    ;;
+  logs) journalctl -u $APP -n 100 -f ;;
+  start | stop | restart) systemctl "$command" $APP ;;
+  check) check ;;
+  add-user | reset-password | role | list | online | plugins) server "$command" "$@" ;;
+  bot-key) cat $DATA/bot.key; echo ;;
+  import) import_game "$@" ;;
+  add-world | add-avatar) add_content "$command" "$@" ;;
+  backup) backup ;;
+  restore) restore "$@" ;;
+  update) update "$@" ;;
+  uninstall) uninstall ;;
+  *) usage; exit 1 ;;
+esac
