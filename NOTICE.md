@@ -19,9 +19,6 @@ Not affiliated with VRChat Inc. or Exit Games. Ships no Photon SDK or game code.
 - **NebulaBots / MonoVRC** (GPL-3.0): the bots carry over small pieces of the original source.
 - **Odium** by Nyxi (Subway), Copyright (c) 2025 Nyxi, MIT License with attribution. The starting
   point for the Nebula Loader's features and menu layout. See `Client/Nebula/mod/ODIUM-LICENSE.txt`.
-- **Trinity** (FourDJ, PandaStudios, Fish, Josh, Silly, Foonix, Pip, Literal), GPL-3.0: how
-  pages are added to the quick menu.
-- **BetterNameplateStats** by Foonix: the idea for the nameplate stats line.
 
 ## Bundled libraries
 
