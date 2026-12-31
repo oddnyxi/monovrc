@@ -1,0 +1,12 @@
+.clear { display: grid; justify-content: center; }
+.list { display: grid; grid-template-columns: minmax(0, 600px); justify-content: center; gap: 20px; }
+.message { background: var(--card-form); border: 1px solid var(--edge); border-radius: 4px; }
+.message header { padding: 12px 20px; background: rgb(10 10 13 / 0.03); border-bottom: 1px solid var(--edge); }
+.message header button { display: grid; place-items: center; width: 100%; height: 40px; background: #333; border: 2px solid #333; border-radius: 4px; }
+.message header button:hover { border-color: var(--grey); }
+.message h2 { display: flex; flex-wrap: wrap; gap: 0 6px; align-items: center; margin-top: 4px; font-size: 24px; font-weight: 800; }
+.message small { font-size: 13px; font-weight: 400; }
+.body { display: grid; gap: 12px; padding: 20px; text-align: center; }
+.body li { text-align: left; }
+.body p { overflow-wrap: anywhere; }
+.answers { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; padding-top: 12px; border-top: 1px solid var(--edge); }

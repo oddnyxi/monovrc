@@ -1,0 +1,29 @@
+.bar { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; align-items: center; height: var(--bar); padding: 3px 20px 3px 0; background: var(--teal); border-bottom: 3px solid var(--teal-edge); box-shadow: 0 2px 8px rgb(0 0 0 / 0.5); }
+.start { display: flex; align-items: center; justify-content: center; gap: 10px; width: 302px; flex: none; }
+.logo { border-radius: 6px; }
+.round { position: relative; display: grid; place-items: center; width: 45px; height: 45px; padding: 4px; background: var(--teal); border: 3px solid var(--teal-edge); border-radius: 50%; color: #fff; }
+.round:hover { border-color: var(--teal-lit); color: #fff; }
+.round b { position: absolute; right: -8px; top: -6px; min-width: 23px; padding: 3px; border-radius: 100px; background: var(--cyan); font-size: 12.8px; line-height: 17px; text-align: center; color: var(--on-cyan); }
+.menu { display: none; }
+
+.search { position: relative; flex: 0 1 513px; min-width: 0; color: var(--grey-dark); }
+.search svg { position: absolute; left: 10px; top: 8px; pointer-events: none; }
+.search input { width: 100%; height: 37px; padding: 8px 12px 8px 40px; background: #fff; border: 1px solid var(--edge); border-radius: 7px; color: #222; color-scheme: light; }
+
+.links { flex: 1; display: flex; align-items: center; justify-content: space-evenly; gap: 16px; }
+.links a { color: var(--cyan-text); font-size: 24px; font-weight: 700; line-height: 1.1; white-space: nowrap; }
+.links .lit { color: var(--yellow); }
+
+.out { display: flex; align-items: center; gap: 8px; flex: none; height: 45px; padding: 0 14px; background: var(--teal); border: 3px solid var(--teal-edge); border-radius: 100px; color: #ee5454; font-weight: 700; }
+.out:hover { border-color: #ee5454; }
+
+@media (max-width: 1250px) { .bar { gap: 16px; } .links a { font-size: 19px; } }
+@media (max-width: 1080px) { .start { width: auto; padding-left: 20px; } .links { gap: 12px; } .links a { font-size: 17px; } }
+@media (max-width: 950px) {
+  .bar { gap: 12px; padding-inline: 10px; }
+  .menu { display: grid; }
+  .start { width: auto; }
+  .search { flex: 1; }
+  .links, .out { display: none; }
+}
+@media (max-width: 480px) { .logo { display: none; } .start { gap: 6px; } .bar { gap: 10px; } }

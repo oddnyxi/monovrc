@@ -1,0 +1,36 @@
+.people { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; }
+
+.dot { display: inline-block; flex: none; width: 15px; height: 15px; border-radius: 50%; background: var(--dim); }
+.dot[data-status='join me'] { background: var(--join-me); }
+.dot[data-status='active'] { background: var(--active); }
+.dot[data-status='ask me'] { background: var(--ask-me); }
+.dot[data-status='busy'] { background: var(--busy); }
+
+.name { display: flex; align-items: center; gap: 6px; min-width: 0; font-weight: 700; }
+.name a { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.face { display: block; flex: none; padding: 2px; border: 2px solid var(--stranger); border-radius: 4px; background: var(--card); }
+.face[data-friend='true'] { border-color: var(--friend); }
+
+.row, .card { background: var(--card); border: 2px solid var(--visitor); border-radius: 4px; }
+.row[data-rank='new'], .card[data-rank='new'] { border-color: var(--new); }
+.row[data-rank='user'], .card[data-rank='user'] { border-color: var(--user); }
+.row[data-rank='known'], .card[data-rank='known'] { border-color: var(--known); }
+.row[data-rank='trusted'], .card[data-rank='trusted'] { border-color: var(--trusted); }
+
+.row { display: flex; align-items: center; gap: 7px; min-height: 63px; padding: 7px 10px; }
+.row .face { width: 60px; height: 45px; }
+.text { display: grid; min-width: 0; flex: 1; }
+.about { font-size: 14.4px; overflow-wrap: anywhere; }
+
+.card { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 10px; padding: 15px; }
+.card .face { width: 128px; height: 74px; padding: 0; }
+.card .text { gap: 12px; align-content: start; padding-top: 4px; }
+
+.place { grid-column: 1 / -1; display: flex; gap: 10px; padding: 11px; border: 1px solid var(--edge); border-radius: 4px; }
+.place > a { flex: none; width: 80px; height: 57px; border-radius: 4px; }
+.place > div { display: grid; align-content: space-between; min-width: 0; }
+.world { overflow: hidden; color: #fff; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+.how { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; line-height: 1.2; }
+
+@media (max-width: 400px) { .card { grid-template-columns: 92px minmax(0, 1fr); } .card .face { width: 92px; height: 62px; } }

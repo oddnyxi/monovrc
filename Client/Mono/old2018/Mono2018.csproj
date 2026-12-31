@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework><LangVersion>7.3</LangVersion><AssemblyName>Mono2018</AssemblyName><RootNamespace>Mono2018</RootNamespace>
+    <Game Condition="'$(Game)'==''">C:\VRChat\VRChat-2018.4.4p4</Game><Managed>$(Game)\VRChat_Data\Managed</Managed>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo><GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch>None</ResolveAssemblyWarnOrErrorOnTargetArchitectureMismatch><DebugType>none</DebugType>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <Lib Include="mscorlib;System;System.Core;VRCCore-Standalone;VRCCore-Editor;Photon3Unity3D;UnityEngine.CoreModule;UnityEngine.AssetBundleModule;UnityEngine.UnityWebRequestModule;UnityEngine;UnityEngine.UI;UnityEngine.UIModule;UnityEngine.TextRenderingModule;UnityEngine.PhysicsModule;UnityEngine.InputModule;UnityEngine.IMGUIModule;UnityEngine.AnimationModule;UnityEngine.AudioModule;UnityEngine.ScreenCaptureModule;UnityEngine.ImageConversionModule;VRCSDK2;Unity.Postprocessing.Runtime;UnityEngine.VideoModule;UnityEngine.ParticleSystemModule;Assembly-CSharp;Assembly-CSharp-firstpass" Folder="$(Managed)" />
+    <Lib Include="MelonLoader;0Harmony" Folder="$(Game)\MelonLoader\net35" />
+  </ItemGroup>
+  <Target Name="OnlyTheGames" BeforeTargets="CoreCompile">
+    <ItemGroup>
+      <ReferencePathWithRefAssemblies Remove="@(ReferencePathWithRefAssemblies)" />
+      <ReferencePathWithRefAssemblies Include="@(Lib->'%(Folder)\%(Identity).dll')" />
+    </ItemGroup>
+  </Target>
+</Project>

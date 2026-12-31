@@ -1,0 +1,56 @@
+:root {
+  --page: #0e1013;
+  --side: #050505;
+
+  --teal: #07242b;
+  --teal-edge: #053c48;
+  --teal-deep: #05191d;
+  --teal-fill: #07343f;
+  --teal-lit: #086c84;
+
+  --cyan: #1fd1ed;
+  --cyan-dark: #1cb4cc;
+  --cyan-text: #6ae3f9;
+  --link: #0e9bb1;
+  --on-cyan: #1a2026;
+
+  --card: #242a31;
+  --card-place: #333c46;
+  --card-form: #404c58;
+  --row: #2d363f;
+  --panel-head: #252a30;
+  --panel-body: #181b1f;
+
+  --text: #f8f9fa;
+  --soft: #b4bac1;
+  --dim: #8d9297;
+  --grey: #798897;
+  --grey-dark: #697683;
+  --edge: rgb(10 10 13 / 0.15);
+
+  --red: #ff5767;
+  --red-dark: #db4c5a;
+  --yellow: #ff0;
+  --note: rgb(44 124 101 / 0.25);
+  --note-edge: #008080;
+
+  --join-me: #42caff;
+  --active: #51e57e;
+  --ask-me: #e88134;
+  --busy: #a32020;
+
+  --visitor: #ccc;
+  --new: #1778ff;
+  --user: #2bcf5c;
+  --known: #ff7b42;
+  --trusted: #8143e6;
+  --friend: #67d781;
+  --stranger: #e6d13e;
+
+  --sans: 'Dosis Variable', Dosis, 'Overpass Variable', 'Segoe UI', sans-serif;
+  --mono: 'Overpass Mono Variable', Consolas, monospace;
+
+  --bar: 60px;
+  --left: 285px;
+  --right: 410px;
+}

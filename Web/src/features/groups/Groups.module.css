@@ -1,0 +1,6 @@
+.list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 8px; }
+.list li { display: grid; gap: 6px; align-content: start; padding: 17px; background: var(--card-place); border: 1px solid var(--edge); border-radius: 4px; }
+.list h2 { font-size: 19.2px; }
+.list h2 a { color: #fff; }
+.list p { display: -webkit-box; overflow: hidden; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.list small { color: var(--soft); }

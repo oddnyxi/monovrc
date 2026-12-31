@@ -1,0 +1,19 @@
+.top { display: grid; grid-template-columns: minmax(0, 1fr) 170px; gap: 16px; align-items: start; }
+.card { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 16px; padding: 18px; background: var(--card); border: 2px solid var(--visitor); border-radius: 4px; }
+.card[data-rank='new'] { border-color: var(--new); }
+.card[data-rank='user'] { border-color: var(--user); }
+.card[data-rank='known'] { border-color: var(--known); }
+.card[data-rank='trusted'] { border-color: var(--trusted); }
+.face { height: 212px; padding: 3px; border: 2px solid var(--stranger); border-radius: 4px; }
+.face[data-friend='true'] { border-color: var(--friend); }
+.about { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.about p { overflow-wrap: anywhere; }
+.facts { grid-column: 1 / -1; }
+.name { display: flex; align-items: center; gap: 6px; color: var(--link); font-weight: 700; }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { display: flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 4px; background: linear-gradient(var(--grey-dark), var(--grey)); color: #fff; }
+@media (max-width: 640px) {
+  .top { grid-template-columns: minmax(0, 1fr); }
+  .card { grid-template-columns: 104px minmax(0, 1fr); padding: 12px; }
+  .face { height: 130px; }
+}

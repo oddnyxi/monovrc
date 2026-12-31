@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType><TargetFramework>net472</TargetFramework><LangVersion>latest</LangVersion><AssemblyName>MonoBots</AssemblyName><RootNamespace>MonoBots</RootNamespace>
+    <Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><DebugType>none</DebugType><AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <Version>0.5.0</Version><Product>MONO bots for VRChat 2018</Product><NoWarn>$(NoWarn);CS8632;MSB3277</NoWarn><AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects><GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs;..\Core\**\*.cs;..\Protocol\*.cs;..\Photon\*.cs;..\Types\*.cs;..\Config\*.cs;..\Compat\*.cs;..\Vendor\**\*.cs;..\..\src\Server\Bots.cs" />
+    <EmbeddedResource Include="..\Core\body.txt" LogicalName="body.txt" />
+    <Reference Include="System.Numerics;System.Net.Http" />
+  </ItemGroup>
+</Project>

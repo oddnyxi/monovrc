@@ -1,0 +1,32 @@
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr)); gap: 13px 8px; }
+.tile { display: flex; flex-direction: column; min-width: 0; background: var(--panel-body); border-radius: 8px; overflow: hidden; }
+.top { display: grid; gap: 12px; padding: 17px; background: var(--panel-head); }
+.top h3 { overflow: hidden; color: #fff; font-size: 19.2px; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.shot { position: relative; aspect-ratio: 4 / 3; border-radius: 8px; }
+.shot::after { content: ''; position: absolute; inset: 0; border: 4px solid rgb(255 255 255 / 0.18); border-radius: 8px; }
+.tile .facts { padding: 14px 17px 17px; }
+.tile .facts dl > div { grid-template-columns: minmax(0, 1fr) auto; }
+
+.platforms { display: flex; }
+.platforms i { display: grid; place-items: center; width: 32px; height: 32px; border: 2px solid #fff; border-radius: 50%; background: #1793cf; color: #fff; font-size: 9.6px; font-style: normal; font-weight: 700; }
+.platforms i + i { margin-left: -8px; }
+.platforms i[data-platform='android'] { background: #00e245; color: #000; }
+.shot .platforms { position: absolute; right: 12px; top: 12px; z-index: 1; }
+
+.shelf { position: relative; height: 180px; background: var(--row); border-radius: 20px; overflow: hidden; }
+.track { display: flex; gap: 20px; height: 100%; padding: 10px 35px; overflow-x: auto; scrollbar-width: none; scroll-padding-inline: 35px; }
+.arrow { position: absolute; top: 40px; z-index: 2; display: grid; place-items: center; width: 30px; height: 100px; padding: 0; border: 0; background: rgb(120 120 120 / 0.85); color: #fff; }
+.arrow:hover { background: #888; }
+.arrow:first-child { left: 0; border-radius: 0 25px 25px 0; }
+.arrow:last-child { right: 0; border-radius: 25px 0 0 25px; }
+
+.shelfCard { position: relative; flex: none; width: 230px; height: 160px; border: 3px solid #222; border-radius: 7px 20px; overflow: hidden; background: #222; }
+.cover { display: block; height: 100%; }
+.caption { position: absolute; inset: auto 0 0; padding: 3px 8px; background: rgb(0 0 0 / 0.87); transform: translateY(calc(100% - 30px)); transition: transform 0.2s; }
+.shelfCard:hover .caption, .shelfCard:focus-within .caption { transform: none; }
+.caption p { display: flex; justify-content: space-between; gap: 8px; }
+.caption b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.caption span { display: flex; align-items: center; gap: 4px; }
+.more { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.corner { position: absolute; right: 0; top: 0; z-index: 1; display: grid; place-items: center; width: 34px; height: 32px; padding: 0; border: 0; border-radius: 0 0 0 10px; background: #c02942; color: #fff; }
+.corner:hover { background: var(--red); }

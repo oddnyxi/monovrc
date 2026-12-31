@@ -1,0 +1,4 @@
+.list { display: grid; gap: 5px; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; background: var(--card); border: 2px solid var(--grey-dark); border-radius: 4px; }
+.list span { display: grid; min-width: 0; font-weight: 700; }
+.list small { font-weight: 400; color: var(--soft); }

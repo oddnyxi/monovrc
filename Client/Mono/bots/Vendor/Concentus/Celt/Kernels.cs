@@ -1,0 +1,144 @@
+/* Copyright (c) 2007-2008 CSIRO
+   Copyright (c) 2007-2011 Xiph.Org Foundation
+   Originally written by Jean-Marc Valin, Gregory Maxwell, Koen Vos,
+   Timothy B. Terriberry, and the Opus open-source contributors
+   Ported to C# by Logan Stromberg
+
+   Redistribution and use in source and binary forms, with or without
+   modification, are permitted provided that the following conditions
+   are met:
+
+   - Redistributions of source code must retain the above copyright
+   notice, this list of conditions and the following disclaimer.
+
+   - Redistributions in binary form must reproduce the above copyright
+   notice, this list of conditions and the following disclaimer in the
+   documentation and/or other materials provided with the distribution.
+
+   - Neither the name of Internet Society, IETF or IETF Trust, nor the
+   names of specific contributors, may be used to endorse or promote
+   products derived from this software without specific prior written
+   permission.
+
+   THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+   ``AS IS'' AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+   LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+   A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER
+   OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
+   EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
+   PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
+   PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF
+   LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING
+   NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+   SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+*/
+
+#if !UNSAFE
+
+namespace Concentus.Celt
+{
+    using Concentus.Celt.Enums;
+    using Concentus.Celt.Structs;
+    using Concentus.Common;
+    using Concentus.Common.CPlusPlus;
+    using System.Diagnostics;
+
+    internal static class Kernels
+    {
+
+        internal static void xcorr_kernel(int[] x, int[] y, int y_ptr, ref int sum0, ref int sum1, ref int sum2, ref int sum3, int len)
+        {
+            int j;
+            int y_0, y_1, y_2, y_3;
+            int x_ptr = 0;
+            Inlines.OpusAssert(len >= 3);
+            y_3 = 0; /* gcc doesn't realize that y_3 can't be used uninitialized */
+            y_0 = y[y_ptr++];
+            y_1 = y[y_ptr++];
+            y_2 = y[y_ptr++];
+            for (j = 0; j < len - 3; j += 4)
+            {
+                int tmp;
+                tmp = x[x_ptr++];
+                y_3 = y[y_ptr++];
+                sum0 = Inlines.MAC16_16(sum0, tmp, y_0);
+                sum1 = Inlines.MAC16_16(sum1, tmp, y_1);
+                sum2 = Inlines.MAC16_16(sum2, tmp, y_2);
+                sum3 = Inlines.MAC16_16(sum3, tmp, y_3);
+                tmp = x[x_ptr++];
+                y_0 = y[y_ptr++];
+                sum0 = Inlines.MAC16_16(sum0, tmp, y_1);
+                sum1 = Inlines.MAC16_16(sum1, tmp, y_2);
+                sum2 = Inlines.MAC16_16(sum2, tmp, y_3);
+                sum3 = Inlines.MAC16_16(sum3, tmp, y_0);
+                tmp = x[x_ptr++];
+                y_1 = y[y_ptr++];
+                sum0 = Inlines.MAC16_16(sum0, tmp, y_2);
+                sum1 = Inlines.MAC16_16(sum1, tmp, y_3);
+                sum2 = Inlines.MAC16_16(sum2, tmp, y_0);
+                sum3 = Inlines.MAC16_16(sum3, tmp, y_1);
+                tmp = x[x_ptr++];
+                y_2 = y[y_ptr++];
+                sum0 = Inlines.MAC16_16(sum0, tmp, y_3);
+                sum1 = Inlines.MAC16_16(sum1, tmp, y_0);
+                sum2 = Inlines.MAC16_16(sum2, tmp, y_1);
+                sum3 = Inlines.MAC16_16(sum3, tmp, y_2);
+            }
+            if (j++ < len)
+            {
+                int tmp;
+                tmp = x[x_ptr++];
+                y_3 = y[y_ptr++];
+                sum0 = Inlines.MAC16_16(sum0, tmp, y_0);
+                sum1 = Inlines.MAC16_16(sum1, tmp, y_1);
+                sum2 = Inlines.MAC16_16(sum2, tmp, y_2);
+                sum3 = Inlines.MAC16_16(sum3, tmp, y_3);
+            }
+            if (j++ < len)
+            {
+                int tmp;
+                tmp = x[x_ptr++];
+                y_0 = y[y_ptr++];
+                sum0 = Inlines.MAC16_16(sum0, tmp, y_1);
+                sum1 = Inlines.MAC16_16(sum1, tmp, y_2);
+                sum2 = Inlines.MAC16_16(sum2, tmp, y_3);
+                sum3 = Inlines.MAC16_16(sum3, tmp, y_0);
+            }
+            if (j < len)
+            {
+                int tmp;
+                tmp = x[x_ptr++];
+                y_1 = y[y_ptr++];
+                sum0 = Inlines.MAC16_16(sum0, tmp, y_2);
+                sum1 = Inlines.MAC16_16(sum1, tmp, y_3);
+                sum2 = Inlines.MAC16_16(sum2, tmp, y_0);
+                sum3 = Inlines.MAC16_16(sum3, tmp, y_1);
+            }
+        }
+
+        internal static int celt_inner_prod(int[] x, int x_ptr, int[] y, int y_ptr, int N)
+        {
+            int i;
+            int xy = 0;
+            for (i = 0; i < N; i++)
+                xy = Inlines.MAC16_16(xy, x[x_ptr + i], y[y_ptr + i]);
+            return xy;
+        }
+        
+        internal static void dual_inner_prod(int[] x, int x_ptr, int[] y01,int y01_ptr, int[] y02, int y02_ptr, int N, out int xy1, out int xy2)
+        {
+            int i;
+            int xy01 = 0;
+            int xy02 = 0;
+            for (i = 0; i < N; i++)
+            {
+                xy01 = Inlines.MAC16_16(xy01, x[x_ptr + i], y01[y01_ptr + i]);
+                xy02 = Inlines.MAC16_16(xy02, x[x_ptr + i], y02[y02_ptr + i]);
+            }
+            xy1 = xy01;
+            xy2 = xy02;
+        }
+    }
+}
+
+#endif

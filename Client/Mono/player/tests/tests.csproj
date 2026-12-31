@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><LangVersion>12</LangVersion><RollForward>Major</RollForward>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems><InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Motion.cs;..\src\*.cs;..\..\bots\Compat\*.cs;..\..\bots\Config\*.cs;..\..\bots\Core\**\*.cs;..\..\bots\Photon\*.cs;..\..\bots\Protocol\*.cs;..\..\bots\Types\*.cs;..\..\bots\Vendor\**\*.cs" />
+    <Compile Remove="..\src\Main.cs" />
+    <Reference Include="AssetsTools.NET"><HintPath>..\lib\AssetsTools.NET.dll</HintPath></Reference>
+    <EmbeddedResource Include="..\..\bots\Core\body.txt" LogicalName="body.txt" />
+  </ItemGroup>
+</Project>

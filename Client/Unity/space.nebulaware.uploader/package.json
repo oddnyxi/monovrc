@@ -1,0 +1,9 @@
+{
+  "name": "space.nebulaware.uploader",
+  "displayName": "Nebulaware Uploader",
+  "version": "3.1.1",
+  "unity": "2019.4",
+  "description": "Builds avatars and worlds with the VRChat SDK in your project and uploads them to a Nebulaware server.",
+  "license": "GPL-3.0-only",
+  "author": { "name": "Nebulaware" }
+}

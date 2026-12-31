@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework><LangVersion>latest</LangVersion><AssemblyName>MonoVRC</AssemblyName><RootNamespace>MonoVRC</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><DebugType>none</DebugType><NoWarn>$(NoWarn);CS0672;CS0618;MSB3277;MSB3243</NoWarn>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GameDir Condition="'$(GameDir)' == ''">C:\VRChat\VRChat-2022.2.1\depot_438101</GameDir><MelonDir Condition="'$(MelonDir)' == ''">$(GameDir)\MelonLoader</MelonDir>
+    <Managed Condition="'$(Managed)' == ''">$(MelonDir)\Managed</Managed><LibDir>$(MelonDir)</LibDir>
+    <BotsDir Condition="Exists('..\bots\Core')">..\bots</BotsDir><BotsDir Condition="'$(BotsDir)' == ''">bots</BotsDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <Compile Include="$(BotsDir)\Core\**\*.cs;$(BotsDir)\Protocol\*.cs;$(BotsDir)\Photon\*.cs;$(BotsDir)\Types\*.cs;$(BotsDir)\Config\*.cs;$(BotsDir)\Compat\*.cs;$(BotsDir)\Vendor\**\*.cs" /><EmbeddedResource Include="$(BotsDir)\Core\body.txt" LogicalName="body.txt" />
+    <EmbeddedResource Include="assets\*.png" LogicalName="art.%(Filename)" /><EmbeddedResource Include="assets\sounds\*.wav" LogicalName="sound.%(Filename)" /><EmbeddedResource Include="assets\music.wav" Condition="Exists('assets\music.wav')" LogicalName="music" />
+    <Reference Include="System.Numerics;System.Net.Http" />
+    <Reference Include="MelonLoader"><HintPath>$(MelonDir)\MelonLoader.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="0Harmony;Mono.Cecil"><HintPath>$(LibDir)\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="Assembly-CSharp;Il2Cppmscorlib;Il2CppSystem;UnhollowerBaseLib;Photon-DotNet;VRCCore-Standalone;VRCSDKBase;VRCSDK3;VRC.UI.Elements;VRC.UI.Core;Unity.TextMeshPro;Unity.Postprocessing.Runtime;UnityEngine.CoreModule;UnityEngine.UI;UnityEngine.UIModule;UnityEngine.IMGUIModule;UnityEngine.InputLegacyModule;UnityEngine.PhysicsModule;UnityEngine.AnimationModule;UnityEngine.Il2CppAssetBundleManager;UnhollowerRuntimeLib;UnityEngine.AudioModule;UnityEngine.VideoModule;UnityEngine.ParticleSystemModule;UnityEngine.ClothModule;UnityEngine.TextRenderingModule;UnityEngine.VRModule;UnityEngine.UnityWebRequestModule;UnityEngine.ImageConversionModule"><HintPath>$(Managed)\%(Identity).dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(MelonDir)\MelonLoader.dll')" Text="MelonLoader not found in $(MelonDir). Pass -p:GameDir=&quot;folder containing VRChat.exe&quot;." />
+  </Target>
+</Project>

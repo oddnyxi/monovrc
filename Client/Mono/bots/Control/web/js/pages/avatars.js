@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: GPL-3.0-only
+import { html, draw, $, now, tell, send, target, list, known, get, pic, star, later, tabs, wireTabs, empty, many, picked } from '../core.js';
+const ID = /avtr_[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}/i; const ROBOT = 'avtr_c38a1615-5bf5-42b4-84eb-a8b6c37cbd11'; const RUNS = { standalonewindows: 'PC', android: 'Quest' };
+export function avatars(main) {
+  let all = []; let tab = 'all'; let shown = []; let trouble = ''; let turn = 0; const extra = new Map();
+  draw(main, html`<div class="head"><div><h1>Avatars</h1><p id="who"></p></div></div><form class="with" id="byid"><input class="input code" name="id" placeholder="Paste an avatar ID or its page link" aria-label="Avatar ID or link" spellcheck="false" autocomplete="off"><button class="btn solid">Wear</button></form><p class="problem" role="alert"></p><div id="look"></div>
+  <div class="tools">${tabs([['all', 'On this server'], ['fav', 'Favorites'], ['recent', 'Recent']], tab)}<input class="input" type="search" id="find" placeholder="Search by name" aria-label="Search avatars"></div><div class="row" id="mix"><button class="btn small" id="each">A different one each</button><button class="btn small" id="robot">Back to the robot</button><button class="btn small" id="again">Reload list</button></div><div id="out"></div>`);
+  const f = $('#byid'); const say = m => { $('.problem', main).textContent = m || ''; }; const find = id => known('avatars', id) || extra.get(id);
+  const wear = id => { const a = find(id); if (a && !all.includes(a)) extra.set(id, a); tell('switchAvatar', { avatarId: id }); };
+  const look = async () => {
+    const m = ID.exec(f.elements.id.value); const mine = ++turn; say(''); draw($('#look'), ''); if (!m) return; const id = m[0].toLowerCase();
+    try { const a = find(id) || await get('avatar', id); if (mine !== turn) return; extra.set(id, a); draw($('#look'), html`<div class="preview">${pic(a)}<div><h3>${a.name}</h3><p>By ${a.author}. Works on ${a.on.map(x => RUNS[x] || x).join(' and ') || 'nothing yet'}.</p><button class="btn small" type="button" data-star="${id}">${now.library.favorites.includes(id) ? 'Remove from favorites' : 'Add to favorites'}</button></div></div>`); } catch (e) { if (mine === turn) say(e.message); }
+  };
+  f.elements.id.oninput = later(look, 200); f.onsubmit = e => { e.preventDefault(); const m = ID.exec(f.elements.id.value); if (!m) { say("That isn't an avatar ID. It looks like avtr_ followed by a long code."); return; } say(''); wear(m[0].toLowerCase()); };
+  const show = () => {
+    const worn = {}; for (const b of now.accounts) if (b.avatarId) worn[b.avatarId] = (worn[b.avatarId] || 0) + 1; const s = $('#find').value.trim().toLowerCase(); const fav = new Set(now.library.favorites); const pickList = l => l.map(id => find(id) || { id, name: 'Not on this server any more', author: '', gone: true });
+    shown = (tab === 'all' ? all : tab === 'fav' ? pickList(now.library.favorites) : pickList(now.library.recent)).filter(a => a.name.toLowerCase().includes(s)); $('#who').textContent = `Changes apply to ${target()}. Bots that are off will be wearing it next time they start.`;
+    draw($('#out'), shown.length ? html`<div class="tiles">${shown.map(a => html`<div class="tile"><button data-wear="${a.id}" aria-label="Wear ${a.name}" ${a.gone ? 'disabled' : ''}>${pic(a, worn[a.id] ? `${many(worn[a.id], 'bot')}` : '')}<b>${a.name}</b><small>${a.gone ? a.id : a.on?.includes('standalonewindows') === false ? `By ${a.author}, Quest only` : `By ${a.author}`}</small></button><button class="star" data-star="${a.id}" aria-pressed="${fav.has(a.id)}" aria-label="Favorite ${a.name}">${star(fav.has(a.id))}</button></div>`)}</div>`
+      : trouble ? empty("The list couldn't load", trouble) : s ? empty(`Nothing called “${$('#find').value.trim()}”`, 'Check the spelling, or paste its ID above.') : tab === 'fav' ? empty('No favorites yet', 'Point at an avatar and click its star.') : tab === 'recent' ? empty('Nothing worn yet', 'Avatars you put on the bots show up here.') : empty('No public avatars on this server', 'Upload one on the website and let anyone wear it.'));
+  };
+  const load = async fresh => { try { all = await list('avatars', fresh); trouble = ''; for (const id of [...now.library.favorites, ...now.library.recent]) if (!find(id)) get('avatar', id).then(a => { extra.set(id, a); show(); }).catch(() => {}); } catch (e) { trouble = e.message; } show(); };
+  main.onclick = e => { const w = e.target.closest('[data-wear]'); if (w) wear(w.dataset.wear); const s = e.target.closest('[data-star]'); if (s) { const id = s.dataset.star; send('favorite', { avatarId: id, on: !now.library.favorites.includes(id) }); } };
+  $('#find').oninput = later(show, 60); wireTabs(main, t => { tab = t; show(); }); $('#robot').onclick = () => wear(ROBOT); $('#again').onclick = () => load(true); $('#each').onclick = () => tell('mixAvatars', { avatarIds: shown.filter(a => !a.gone && a.on?.includes('standalonewindows') !== false).map(a => a.id) });
+  let stars = ''; const update = () => { const now_ = now.library.favorites.join(); if (now_ !== stars) { stars = now_; if ($('#look').children.length) look(); } show(); };
+  load(); return { update };
+}

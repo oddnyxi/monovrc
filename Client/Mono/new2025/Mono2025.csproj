@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework><LangVersion>latest</LangVersion><AssemblyName>Mono2025</AssemblyName><RootNamespace>Mono2025</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><DebugType>none</DebugType><AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <NoWarn>$(NoWarn);CS0672;CS0618;MSB3277;MSB3243;NETSDK1138</NoWarn><CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <GameDir Condition="'$(GameDir)' == ''">C:\VRChat\VRChat-2025.1.1p1</GameDir>
+    <ML>$(GameDir)\MelonLoader\net6</ML><Game>$(GameDir)\MelonLoader\Il2CppAssemblies</Game>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="MelonLoader;0Harmony;Il2CppInterop.Runtime;Il2CppInterop.Common"><HintPath>$(ML)\%(Identity).dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="$(Game)\*.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\src\Menu\Paint.cs;..\src\Menu\Palette.cs;..\src\Menu\Icons.cs;..\src\Menu\Shine.cs;..\src\Menu\Photo.cs;..\src\Menu\Spec.cs;..\src\Menu\Dye.cs;..\src\Core\Song.cs;..\src\Core\Terminal.cs;..\src\Core\Prints.cs;..\src\Core\Text.cs;..\src\Settings.cs" Link="shared\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\assets\*.png" LogicalName="art.%(Filename)" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\bots\Core\**\*.cs;..\bots\Protocol\*.cs;..\bots\Photon\*.cs;..\bots\Types\*.cs;..\bots\Config\*.cs;..\bots\Compat\*.cs;..\bots\Vendor\**\*.cs" Link="bots\%(RecursiveDir)%(Filename)%(Extension)" />
+    <Compile Include="..\src\Server\Bots.cs;..\src\Server\Clips.cs;..\src\Menu\Pages.Parts.cs;..\src\Menu\Pages.Bots.cs;..\src\Menu\Pages.Clips.cs" Link="shared\%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\bots\Core\body.txt" LogicalName="body.txt" />
+  </ItemGroup>
+</Project>

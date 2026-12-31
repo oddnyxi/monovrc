@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net472</TargetFramework><LangVersion>latest</LangVersion><AssemblyName>Nebula.Runtime</AssemblyName><RootNamespace>Nebula</RootNamespace><GenerateAssemblyInfo>false</GenerateAssemblyInfo><AllowUnsafeBlocks>true</AllowUnsafeBlocks><Nullable>disable</Nullable><ImplicitUsings>disable</ImplicitUsings><DebugType>none</DebugType><NoWarn>$(NoWarn);CS0618;CS1591;CS0414;MSB3277;MSB3243</NoWarn><EnableDefaultCompileItems>false</EnableDefaultCompileItems></PropertyGroup>
+  <ItemGroup><Compile Include="**\*.cs" Exclude="bin\**;obj\**" />
+    <Reference Include="0Harmony;Mono.Cecil;MonoMod.Utils;MonoMod.RuntimeDetour;UnhollowerBaseLib;UnhollowerRuntimeLib;Il2Cppmscorlib;Il2CppSystem;UnityEngine.CoreModule"><HintPath>$(Managed)\%(Identity).dll</HintPath><Private>false</Private></Reference></ItemGroup>
+</Project>

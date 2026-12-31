@@ -1,0 +1,16 @@
+.you { display: grid; justify-items: center; gap: 4px; padding: 0 8px; }
+.name { display: flex; align-items: center; justify-content: center; gap: 10px; max-width: 100%; }
+.name a { overflow: hidden; color: var(--cyan); font-size: 24px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.status { max-width: 100%; overflow: hidden; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; line-height: 20px; }
+.card { position: relative; display: block; width: 100%; height: 205px; padding-bottom: 52px; background: var(--teal); border: 2px solid var(--teal-edge); border-radius: 10px; overflow: hidden; }
+.card > span:last-child { position: absolute; inset: auto 0 0; height: 52px; display: grid; place-items: center; color: #fff; font-weight: 600; }
+.card:hover { border-color: var(--teal-lit); }
+
+.links { display: grid; gap: 9px; padding: 8px 18px 0; }
+.links a, .links button { display: grid; grid-template-columns: 24px minmax(0, 1fr) 18px; align-items: center; height: 45px; padding: 0 10px; background: var(--teal); border: 2px solid var(--teal-edge); border-radius: 8px; color: var(--cyan-text); font-size: 20px; text-align: center; }
+.links a:hover, .links button:hover, .links a[aria-current] { border-color: var(--teal-lit); background: var(--teal-fill); color: var(--cyan-text); text-decoration: none; }
+.links b { margin-left: 6px; padding: 4px 6px; border-radius: 4px; background: var(--cyan); color: var(--teal-deep); font-size: 15px; line-height: 1; }
+.links .narrow { display: none; }
+.foot { padding: 20px 18px; color: var(--dim); font-size: 13px; text-align: center; }
+
+@media (max-width: 950px) { .links .narrow { display: grid; } }

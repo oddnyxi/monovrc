@@ -1,0 +1,26 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--page); color-scheme: dark; }
+body { margin: 0; color: var(--text); background: var(--page); font: 400 16px / 1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+#root { isolation: isolate; }
+
+h1, h2, h3, h4, p, dl, dd, figure, ul, ol { margin: 0; padding: 0; }
+h1, h2, h3, h4 { line-height: 1.1; overflow-wrap: anywhere; }
+h4 { font-size: 24px; font-weight: 700; }
+ul, ol { list-style: none; }
+a { color: var(--link); text-decoration: none; }
+a:hover { color: var(--cyan); text-decoration: underline; }
+img, svg { display: block; max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; }
+
+:focus-visible { outline: 2px solid var(--cyan-text); outline-offset: 2px; }
+
+.quiet { color: var(--soft); }
+.code { font-family: var(--mono); font-size: 13px; overflow-wrap: anywhere; }
+.hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

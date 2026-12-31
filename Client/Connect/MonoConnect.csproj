@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>MonoConnect</AssemblyName>
+    <RootNamespace>MonoConnect</RootNamespace>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <DebugType>none</DebugType>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <NoWarn>$(NoWarn);CS0672;CS0618;MSB3277;MSB3243</NoWarn>
+    <GameDir Condition="'$(GameDir)' == ''">$(USERPROFILE)\Documents\Skydive\VRChat-2022.2.1\depot_438101</GameDir>
+    <MelonDir Condition="'$(MelonDir)' == ''">$(GameDir)\MelonLoader</MelonDir>
+    <Managed Condition="'$(Managed)' == ''">$(MelonDir)\Managed</Managed>
+    <MonoSource>..\Mono\src</MonoSource>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\*.cs" />
+    <Compile Include="$(MonoSource)\GameTypes.cs;$(MonoSource)\Core\Text.cs" Link="shared\%(Filename)%(Extension)" />
+    <Compile Include="$(MonoSource)\Server\Accounts.cs;$(MonoSource)\Server\DataProtection.cs;$(MonoSource)\Server\Json.cs;$(MonoSource)\Server\PhotonLine.cs;$(MonoSource)\Server\Redirect.cs;$(MonoSource)\Server\Rewriter.cs;$(MonoSource)\Server\Verification.cs;$(MonoSource)\Server\Web.cs" Link="shared\%(Filename)%(Extension)" />
+    <Compile Include="..\Mono\bots\Protocol\PhotonPass.cs" Link="shared\PhotonPass.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="MelonLoader">
+      <HintPath>$(MelonDir)\MelonLoader.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="0Harmony;Mono.Cecil">
+      <HintPath>$(MelonDir)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Assembly-CSharp;Il2Cppmscorlib;Il2CppSystem;UnhollowerBaseLib;Photon-DotNet;VRCCore-Standalone;VRCSDKBase;VRCSDK3;VRC.UI.Elements;VRC.UI.Core;UnityEngine.CoreModule;UnityEngine.UI;UnityEngine.UnityWebRequestModule">
+      <HintPath>$(Managed)\%(Identity).dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+  <Target Name="CheckGameDir" BeforeTargets="ResolveAssemblyReferences">
+    <Error Condition="!Exists('$(MelonDir)\MelonLoader.dll')" Text="MelonLoader not found in $(MelonDir). Pass -p:GameDir=&quot;folder containing VRChat.exe&quot;." />
+  </Target>
+</Project>

@@ -1,0 +1,20 @@
+LIBRARY version
+EXPORTS
+  GetFileVersionInfoA=nebula_GetFileVersionInfoA
+  GetFileVersionInfoByHandle=nebula_GetFileVersionInfoByHandle
+  GetFileVersionInfoExA=nebula_GetFileVersionInfoExA
+  GetFileVersionInfoExW=nebula_GetFileVersionInfoExW
+  GetFileVersionInfoSizeA=nebula_GetFileVersionInfoSizeA
+  GetFileVersionInfoSizeExA=nebula_GetFileVersionInfoSizeExA
+  GetFileVersionInfoSizeExW=nebula_GetFileVersionInfoSizeExW
+  GetFileVersionInfoSizeW=nebula_GetFileVersionInfoSizeW
+  GetFileVersionInfoW=nebula_GetFileVersionInfoW
+  VerFindFileA=nebula_VerFindFileA
+  VerFindFileW=nebula_VerFindFileW
+  VerInstallFileA=nebula_VerInstallFileA
+  VerInstallFileW=nebula_VerInstallFileW
+  VerLanguageNameA=nebula_VerLanguageNameA
+  VerLanguageNameW=nebula_VerLanguageNameW
+  VerQueryValueA=nebula_VerQueryValueA
+  VerQueryValueW=nebula_VerQueryValueW
+  NebulaVersionsLoader DATA

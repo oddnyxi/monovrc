@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>Mono.Player</RootNamespace>
+    <AssemblyName>MonoPlayer</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <LangVersion>12</LangVersion>
+    <RollForward>Major</RollForward>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="AssetsTools.NET"><HintPath>lib\AssetsTools.NET.dll</HintPath></Reference>
+    <Compile Include="src\*.cs;..\bots\Compat\*.cs;..\bots\Config\*.cs;..\bots\Core\**\*.cs;..\bots\Photon\*.cs;..\bots\Protocol\*.cs;..\bots\Types\*.cs;..\bots\Vendor\**\*.cs" />
+    <EmbeddedResource Include="..\bots\Core\body.txt" LogicalName="body.txt" />
+  </ItemGroup>
+  <Target Name="Speech" AfterTargets="Build">
+    <MSBuild Projects="speech\speech.csproj" Targets="Restore;Build" Properties="Configuration=Release;OutputPath=$([System.IO.Path]::GetFullPath('$(OutputPath)'))speech\" />
+  </Target>
+</Project>

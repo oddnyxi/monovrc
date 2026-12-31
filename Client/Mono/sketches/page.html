@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>MONO HUD popups</title>
+<style>
+:root{--ac:#ff0047;--low:#950a2f;--vi:#7b1fe0;--ink:#07070f;--dim:#9a9aa8;--off:#6c6c7c;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:#0b0b13;color:#eee;font:15px/1.45 "Noto Sans","Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:9;background:#0b0b13f2;border-bottom:1px solid #1d1d30;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center}
+h1{font-size:18px;margin:0;color:var(--ac);letter-spacing:.35em}
+.set{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.set>span{color:var(--dim);margin-right:4px}
+button{font:600 14px "Noto Sans","Segoe UI",sans-serif;color:#ddd;background:#141422;border:1px solid #2a2a44;border-radius:8px;padding:7px 13px;cursor:pointer}button:hover{background:#1e1e32}button:focus-visible,input:focus-visible{outline:2px solid var(--ac);outline-offset:2px}button.on{background:#5a0a22;border-color:var(--ac);color:#fff}
+input[type=range]{accent-color:var(--ac);width:110px}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:18px;padding:18px 20px 40px;max-width:1500px;margin:auto}
+section{border:1px solid #1d1d30;border-radius:12px;overflow:hidden;background:#101019}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px}.bar b{font-size:17px;margin-right:auto}.about{padding:0 14px 14px;color:var(--dim);margin:0}
+.stage{height:340px;position:relative;overflow:hidden;background:radial-gradient(120% 90% at 50% 115%,#3b3550 0,#23243a 45%,#141626 100%);display:flex;flex-direction:column-reverse;align-items:center;justify-content:flex-start;padding:26px 18px;gap:10px}
+.stage:before{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(#191a2a,#0f1019);opacity:.75}
+.stage>*{position:relative;flex:none}
+.stage.left{align-items:flex-start}.stage.right{align-items:flex-end}
+.moon{display:block;background:currentColor;-webkit-mask:url(MONO) center/contain no-repeat;mask:url(MONO) center/contain no-repeat}
+.nm{font-weight:700;color:#fff;white-space:nowrap}.ev{white-space:nowrap}
+/* 1 eclipse */
+.eclipse{display:flex;align-items:center;height:76px}.eclipse .disc{width:76px;height:76px;position:relative;z-index:2;border-radius:50%;background:radial-gradient(circle,#1b0a20,#07070f 72%);box-shadow:0 0 26px #ff004766;display:grid;place-items:center}
+.eclipse .disc .moon{width:56px;height:56px;background:linear-gradient(200deg,#ff5c88 10%,#ff0047 50%,#9b1fd0);filter:drop-shadow(0 0 7px #ff0047a0)}.eclipse svg{position:absolute;inset:-3px;width:82px;height:82px;transform:rotate(-90deg)}
+.eclipse .body{height:56px;margin-left:-30px;padding:0 30px 0 46px;border-radius:0 28px 28px 0;background:linear-gradient(90deg,#07070ff5,#0d0d1ae8 70%,#1a0a18e0);border:1.5px solid #3a1026;border-left:0;display:flex;flex-direction:column;justify-content:center;min-width:190px}
+.eclipse .nm{font-size:20px;line-height:1.15}.eclipse .ev{font-size:13px;color:var(--ac);font-weight:600}
+.eclipse.go .disc{box-shadow:0 0 14px #0009}.eclipse.go .disc .moon{background:#77778a;filter:none}.eclipse.go .ev{color:var(--dim)}
+/* 2 blade */
+.blade{height:64px;padding-left:12px}.blade .cut{height:64px;transform:skewX(-16deg);background:linear-gradient(90deg,#1a0712f2,#0b0b16ee 45%,#0b0b16c0);display:flex;align-items:center;overflow:hidden;position:relative;border-radius:5px}
+.blade .slab{width:62px;height:100%;background:linear-gradient(160deg,#ff2a62,#c4003a);display:grid;place-items:center;color:#fff}.blade .slab i{width:42px;height:42px;transform:skewX(16deg)}
+.blade .txt{transform:skewX(16deg);padding:0 40px 3px 22px}.blade .nm{font-size:22px;font-style:italic;line-height:1.1}.blade .ev{font-size:13px;color:#ff6a8f;font-weight:600}
+.blade .time{position:absolute;left:62px;right:0;bottom:0;height:3px;background:var(--ac);transform-origin:0 0}.blade .shine{position:absolute;top:0;bottom:0;width:90px;left:-120px;background:linear-gradient(90deg,#fff0,#ffffff40,#fff0)}
+.blade.go .slab{background:linear-gradient(160deg,#4a4a5c,#2b2b3a)}.blade.go .ev{color:var(--dim)}.blade.go .time{background:var(--off)}
+/* 3 whisper */
+.whisper{text-align:center;width:min(100%,440px);padding:4px 0}.whisper .nm{font-size:25px;letter-spacing:.32em;margin-right:-.32em;font-weight:600;text-shadow:0 0 18px #000c,0 1px 5px #000a}
+.whisper .line{height:2px;margin:7px 0 6px;background:linear-gradient(90deg,#ff004700,var(--ac) 30%,#ff6a96 50%,var(--ac) 70%,#ff004700);box-shadow:0 0 14px #ff004780}.whisper .ev{font-size:14px;color:#ff7a9c;text-shadow:0 1px 5px #000}
+.whisper.go .line{background:linear-gradient(90deg,#8880,#889 50%,#8880);box-shadow:none}.whisper.go .ev,.whisper.go .nm{color:#b4b4c2}
+/* 4 portrait */
+.portrait{width:310px;height:86px;border-radius:14px;overflow:hidden;background:#0a0a14f2;border:1.5px solid #24243c;display:flex;position:relative}
+.portrait .face{width:112px;flex:none;position:relative;-webkit-mask:linear-gradient(90deg,#000 45%,#0000);mask:linear-gradient(90deg,#000 45%,#0000);display:grid;place-items:center;color:#ffffffd0;font:700 40px "Segoe UI"}
+.portrait .txt{display:flex;flex-direction:column;justify-content:center;margin-left:-6px;min-width:0}.portrait .nm{font-size:19px;line-height:1.2}.portrait .ev{font-size:13px;color:#c9c9d6}.portrait .ev em{font-style:normal;font-weight:700}
+.portrait .rank{position:absolute;right:0;top:0;bottom:0;width:4px}.portrait i{position:absolute;right:16px;top:12px;width:22px;height:22px;color:#ffffff30}
+.portrait.go .face{filter:grayscale(1) brightness(.6)}.portrait.go .nm{color:#b4b4c2}
+/* 5 comet */
+.comet{height:58px;border-radius:29px;background:linear-gradient(#101021ee,#050509f2);display:flex;align-items:center;gap:12px;padding:0 28px 2px 18px}.comet svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.comet .moon{width:36px;height:36px;color:var(--ac)}.comet .nm{font-size:19px}.comet .ev{color:#ff7a9c;font-size:16px}.comet.go .moon{color:var(--off)}.comet.go .ev{color:var(--dim)}
+@media(max-width:560px){.stage{height:270px;padding:20px 10px}}
+</style>
+<header><h1>M O N O</h1><div class="set" id="snd"><span>Sound</span></div><label class="set"><span>Volume</span><input type="range" id="vol" min="0" max="1" step=".01" value=".6"></label></header>
+<main id="m"></main>
+<script>
+const SND=SOUNDS;
+const out='cubic-bezier(.16,1,.3,1)',inn='cubic-bezier(.6,0,.9,.3)',pop='cubic-bezier(.2,1.5,.4,1)';
+const who=[{n:'Luna',r:'#2bcf5c',k:'Known user',v:'VR',a:'#ff5a7d,#5b1fe0'},{n:'Kepler',r:'#b18fff',k:'Trusted user',v:'Desktop',a:'#1fb6e0,#2b2f8f'},{n:'Mr. Biscuit',r:'#ff7b42',k:'User',v:'Quest',a:'#ffb13d,#c4304a'}];
+const h=(c,s)=>{const e=document.createElement('div');e.className=c;e.innerHTML=s;return e},q=(e,s)=>e.querySelector(s),an=(e,k,o)=>e.animate(k,{fill:'both',easing:out,...o});
+const fade=(e,d,t,a=0,b=1)=>an(e,{opacity:[a,b]},{duration:t,delay:d,easing:'linear'});
+const D=[
+{t:'Eclipse',w:'The moon sign lands first, its ring draws itself, then the name slides out from behind it. When someone leaves, the light goes out.',side:'left',
+ make:(p,j)=>h('eclipse'+(j?'':' go'),`<div class="disc"><i class="moon"></i><svg viewBox="0 0 82 82"><circle cx="41" cy="41" r="39" fill="none" stroke="${j?'#ff0047':'#55556a'}" stroke-width="2.5" pathLength="1" stroke-dasharray="1"/></svg></div><div class="body"><span class="nm">${p.n}</span><span class="ev">${j?'joined':'left'}</span></div>`),
+ in:(e,j)=>{an(q(e,'.disc'),{transform:['scale(0) rotate(-40deg)','scale(1) rotate(0)'],opacity:[0,1]},{duration:420,easing:pop});an(q(e,'circle'),{strokeDashoffset:j?[1,0]:[0,1]},{duration:j?700:2600,delay:j?160:300,easing:j?out:'linear'});an(q(e,'.body'),{clipPath:['inset(0 100% 0 0)','inset(0 0 0 0)'],transform:['translateX(-24px)','none']},{duration:480,delay:220});fade(q(e,'.nm'),380,220);fade(q(e,'.ev'),470,220)},
+ out:e=>{an(q(e,'.body'),{clipPath:['inset(0 0 0 0)','inset(0 100% 0 0)']},{duration:280,easing:inn});an(q(e,'.disc'),{transform:['scale(1)','scale(0)']},{duration:260,delay:220,easing:inn})}},
+{t:'Blade',w:'A slanted slab cuts in from the side with a flash of light, and the red line underneath runs out as its time does.',side:'left',
+ make:(p,j)=>h('blade'+(j?'':' go'),`<div class="cut"><div class="slab"><i class="moon"></i></div><div class="txt"><div class="nm">${p.n}</div><div class="ev">${j?'joined the world':'left the world'}</div></div><div class="time"></div><div class="shine"></div></div>`),
+ in:(e,j)=>{an(e,{transform:['translateX(-115%)','none']},{duration:460});an(q(e,'.txt'),{opacity:[0,1],translate:['-26px 0','0 0']},{duration:380,delay:170});an(q(e,'.shine'),{left:['-120px','110%']},{duration:620,delay:260,easing:'ease-in-out'});an(q(e,'.time'),{transform:['scaleX(1)','scaleX(0)']},{duration:3000,delay:300,easing:'linear'})},
+ out:e=>an(e,{transform:['none','translateX(-115%)']},{duration:300,easing:inn})},
+{t:'Whisper',w:'No box at all. A line of light opens and the letters settle into place, so it covers the least of your view.',side:'',
+ make:(p,j)=>h('whisper'+(j?'':' go'),`<div class="nm">${p.n}</div><div class="line"></div><div class="ev">${j?'joined':'left'}</div>`),
+ in:(e,j)=>{an(q(e,'.line'),{transform:['scaleX(0)','scaleX(1)']},{duration:620});an(q(e,'.nm'),{letterSpacing:j?['.85em','.32em']:['.32em','.36em'],opacity:[0,1],transform:['translateY(9px)','none']},{duration:700,delay:90});an(q(e,'.ev'),{opacity:[0,1],transform:['translateY(-7px)','none']},{duration:420,delay:260})},
+ out:e=>{fade(q(e,'.nm'),0,240,1,0);fade(q(e,'.ev'),0,200,1,0);an(q(e,'.line'),{transform:['scaleX(1)','scaleX(0)']},{duration:340,delay:60,easing:inn})}},
+{t:'Portrait',w:'Shows their picture, trust rank colour and what they play on. The most informative one, and it stacks neatly on the right.',side:'right',
+ make:(p,j)=>h('portrait'+(j?'':' go'),`<div class="face" style="background:linear-gradient(140deg,${p.a})">${p.n[0]}</div><div class="txt"><span class="nm">${p.n}</span><span class="ev">${j?'joined':'left'}, ${p.v}</span><span class="ev"><em style="color:${j?p.r:'#8c8c99'}">${p.k}</em></span></div><i class="moon"></i><div class="rank" style="background:${j?p.r:'#55556a'}"></div>`),
+ in:(e,j)=>{an(e,{transform:['translateX(112%)','none'],opacity:[.2,1]},{duration:520});an(q(e,'.face'),{backgroundSize:['190%','100%'],opacity:[0,1]},{duration:700,delay:120});an(q(e,'.rank'),{transform:['scaleY(0)','scaleY(1)']},{duration:420,delay:380});[...e.querySelectorAll('.nm,.ev')].forEach((x,i)=>an(x,{opacity:[0,1],transform:['translateX(16px)','none']},{duration:380,delay:200+i*70}))},
+ out:e=>an(e,{transform:['none','translateX(112%)'],opacity:[1,.2]},{duration:300,easing:inn})},
+{t:'Comet',w:'The Nocturnal pill, grown up. A comet circles the edge while it is open, like the orbit in the moon sign. It flies backwards when someone leaves.',side:'',
+ make:(p,j)=>{const N=26,mix=(a,b,t)=>a.map((x,i)=>Math.round(x+(b[i]-x)*t)),C=j?[[255,225,233],[255,0,71],[110,30,215]]:[[235,235,245],[140,140,158],[70,70,92]];let s='';
+  for(let i=N-1;i>=0;i--){const u=i/(N-1),c=u<.3?mix(C[0],C[1],u/.3):mix(C[1],C[2],(u-.3)/.7);s+=`<rect class="c" data-i="${i}" x="1" y="1" width="calc(100% - 2px)" height="56" rx="28" fill="none" stroke="rgb(${c})" stroke-width="${3.6-2.4*u}" opacity="${(1-u)**1.3}" pathLength="100" stroke-dasharray="1.5 98.5" stroke-dashoffset="${(j?1:-1)*i*1.25-8}" ${i?'':'stroke-linecap="round" style="filter:drop-shadow(0 0 5px '+(j?'#ff0047':'#99a')+') drop-shadow(0 0 2px #fff)"'}/>`}
+  return h('comet'+(j?'':' go'),`<svg><rect x="1" y="1" width="calc(100% - 2px)" height="56" rx="28" fill="none" stroke="${j?'#4a1030':'#33334a'}" stroke-width="2"/>${s}</svg><i class="moon"></i><span class="nm">${p.n}</span><span class="ev">${j?'joined':'left'}</span>`)},
+ in:(e,j)=>{an(e,{clipPath:['inset(-12px 50% -12px 50% round 40px)','inset(-12px -12px -12px -12px round 40px)'],opacity:[0,1]},{duration:480});e.querySelectorAll('.c').forEach(r=>{const o=(j?1:-1)*r.dataset.i*1.25;an(r,{strokeDashoffset:[o,o-(j?200:-200)]},{duration:3700,easing:'linear'})});an(q(e,'.moon'),{transform:['scale(0) rotate(-90deg)','none']},{duration:480,delay:140,easing:pop});fade(q(e,'.nm'),220,260);fade(q(e,'.ev'),320,260)},
+ out:e=>an(e,{clipPath:['inset(-12px -12px -12px -12px round 40px)','inset(-12px 50% -12px 50% round 40px)'],opacity:[1,0]},{duration:320,easing:inn})}];
+let pick='moonlight';const names={moonlight:'Moonlight',wood:'Wood',drop:'Drop',breath:'Breath','':'Off'};
+const play=(j,v=1)=>{if(!pick)return;const a=new Audio(SND[pick+(j?'-join':'-leave')]);a.volume=vol.value*v;a.play().catch(()=>{})};
+for(const k in names){const b=document.createElement('button');b.textContent=names[k];b.setAttribute('aria-pressed',k==pick);b.className=k==pick?'on':'';b.onclick=()=>{pick=k;[...snd.querySelectorAll('button')].forEach(x=>{const y=x==b;x.className=y?'on':'';x.setAttribute('aria-pressed',y)});play(true);if(k)setTimeout(()=>play(false),950)};snd.append(b)}
+D.forEach((d,i)=>{const s=document.createElement('section');s.innerHTML=`<div class="stage ${d.side}"></div><div class="bar"><b>${i+1}. ${d.t}</b><button>Join</button><button>Leave</button><button>Three at once</button></div><p class="about">${d.w}</p>`;m.append(s);const st=q(s,'.stage');let run=0;
+ const show=(p,j,r)=>{const e=d.make(p,j);st.prepend(e);d.in(e,j);setTimeout(()=>{if(r!=run)return;d.out(e);setTimeout(()=>{e.remove();if(r==run&&!st.children.length)rest()},520)},3200)};
+ const rest=()=>{st.innerHTML='';st.append(d.make(who[0],true))};
+ const go=(l)=>{const r=++run;st.innerHTML='';l.forEach(([p,j],k)=>setTimeout(()=>{if(r!=run)return;show(p,j,r);play(j,k?.5:1)},k*380))};
+ const b=s.querySelectorAll('button');b[0].onclick=()=>go([[who[0],true]]);b[1].onclick=()=>go([[who[1],false]]);b[2].onclick=()=>go([[who[0],true],[who[1],true],[who[2],false]]);rest()});
+</script></html>

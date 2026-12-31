@@ -1,0 +1,15 @@
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.card { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 16px; padding: 18px; border: 1px solid var(--teal-lit); }
+.card > div { display: grid; gap: 6px; align-content: start; }
+.shot { height: 68px; border-radius: 4px; }
+.card h3 { font-size: 20px; }
+.card h3 a { color: #fff; }
+.card small { font-size: 13px; }
+.card p { display: -webkit-box; overflow: hidden; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.big { grid-column: 1 / -1; grid-template-columns: 240px minmax(0, 1fr); }
+.big .shot { height: 180px; }
+.big h3 { font-size: 24px; }
+.big p { display: block; white-space: pre-wrap; }
+.now { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; justify-content: space-between; }
+.now > ul { flex: 0 1 390px; min-width: min(100%, 260px); }
+@media (max-width: 640px) { .big { grid-template-columns: minmax(0, 1fr); } }

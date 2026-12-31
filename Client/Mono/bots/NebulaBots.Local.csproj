@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <RootNamespace>NebulaLocal</RootNamespace>
+    <AssemblyName>nebula-local</AssemblyName>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <LangVersion>12</LangVersion>
+    <RollForward>Major</RollForward>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <AssemblyName>NebulaBots</AssemblyName>
+    <UseWindowsForms>true</UseWindowsForms>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <ApplicationIcon>Window\nebula.ico</ApplicationIcon>
+    <DefineConstants>$(DefineConstants);WINDOW</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2592.51" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Remove="Helper\**" />
+    <Compile Remove="Cli\**" />
+    <None Include="Control\web\**" CopyToOutputDirectory="PreserveNewest" LinkBase="Control\web" />
+    <EmbeddedResource Include="Core\body.txt" LogicalName="body.txt" />
+  </ItemGroup>
+</Project>

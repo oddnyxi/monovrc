@@ -1,0 +1,5 @@
+.face { width: 128px; height: 128px; padding: 3px; border: 2px solid var(--friend); border-radius: 4px; }
+.list { display: grid; gap: 5px; }
+.list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 12px; background: var(--card); border: 1px solid var(--edge); border-radius: 4px; }
+.list span { display: grid; min-width: 0; overflow-wrap: anywhere; }
+.list small { color: var(--soft); }
